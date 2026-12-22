@@ -38,42 +38,42 @@
     cursor: pointer;
   }
 
-  /* 表示モード */
+  /* 表示モード（iPad mini 2 横向きで見やすい大きめバランス） */
   #displayView {
     display: -webkit-flex; display: flex;
     -webkit-flex-direction: column; flex-direction: column;
     -webkit-justify-content: space-between; justify-content: space-between;
     min-height: calc(100% - 56px);
-    padding: 10px 28px 18px 28px;
+    padding: 6px 24px 18px 24px;
     text-align: center;
   }
-  .header-info { margin-top: 6px; }
-  .project-name { font-size: 26px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.95; }
-  .jv-name { font-size: 38px; font-weight: 700; margin-top: 10px; letter-spacing: 0.03em; }
+  .header-info { margin-top: 2px; }
+  .project-name { font-size: 34px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.95; }
+  .jv-name { font-size: 50px; font-weight: 700; margin-top: 10px; letter-spacing: 0.03em; }
   .person-name {
     font-family: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
-    font-size: 46px;
+    font-size: 60px;
     font-weight: 400;
-    margin-top: 28px;
+    margin-top: 26px;
     letter-spacing: 0.14em;
   }
 
-  .status-area { margin: 26px 0; }
+  .status-area { margin: 22px 0; }
   .status-badge {
     display: inline-block;
     background: rgba(255,255,255,0.16);
     border: 2px solid rgba(255,255,255,0.45);
     border-radius: 20px;
-    padding: 20px 38px;
-    font-size: 48px;
+    padding: 18px 36px;
+    font-size: 46px;
     font-weight: 800;
     letter-spacing: 0.05em;
   }
   .memo-display {
-    margin-top: 18px;
-    font-size: 26px;
+    margin-top: 16px;
+    font-size: 28px;
     font-weight: 600;
-    min-height: 36px;
+    min-height: 38px;
     opacity: 0.95;
   }
 
@@ -95,9 +95,9 @@
     display: none;
     max-width: 640px;
     margin: 0 auto;
-    padding: 12px 18px 36px 18px;
+    padding: 10px 18px 36px 18px;
   }
-  .ctrl-title { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 16px; }
+  .ctrl-title { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 14px; }
   .btn-grid {
     display: -webkit-flex; display: flex;
     -webkit-flex-wrap: wrap; flex-wrap: wrap;
@@ -122,20 +122,56 @@
   .btn-off     { background: #881337; }
 
   .memo-panel {
-    margin-top: 20px;
-    background: rgba(0,0,0,0.2);
+    margin-top: 18px;
+    background: rgba(0,0,0,0.22);
     border-radius: 14px;
     padding: 14px;
   }
   .memo-panel label { display: block; font-size: 14px; margin-bottom: 8px; opacity: 0.9; }
+  .memo-input-row {
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: stretch; align-items: stretch;
+  }
   .memo-input {
-    width: 100%;
+    -webkit-flex: 1; flex: 1;
     padding: 12px;
     border-radius: 10px;
     border: none;
     font-size: 16px;
     color: #111827;
   }
+  .clear-btn {
+    margin-left: 8px;
+    padding: 0 16px;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.18);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 定型文ボタン */
+  .preset-grid {
+    display: -webkit-flex; display: flex;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    margin: 10px -4px 4px -4px;
+  }
+  .preset-wrap { width: 50%; padding: 4px; }
+  .preset-btn {
+    width: 100%;
+    padding: 10px 8px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   .save-memo-btn {
     margin-top: 10px;
     width: 100%;
@@ -161,7 +197,7 @@
     .project-name { font-size: 18px; }
     .jv-name { font-size: 26px; }
     .person-name { font-size: 32px; margin-top: 18px; }
-    .status-badge { font-size: 30px; padding: 14px 22px; }
+    .status-badge { font-size: 26px; padding: 14px 20px; }
     .memo-display { font-size: 18px; }
     .clock-time { font-size: 26px; }
   }
@@ -210,8 +246,21 @@
     </div>
 
     <div class="memo-panel">
-      <label for="memoInput">一言メモ（例：16時ごろ戻ります／現場巡回中）</label>
-      <input type="text" id="memoInput" class="memo-input" placeholder="メモを入力（空欄もOK）">
+      <label for="memoInput">一言メモ（ボタン入力または自由入力）</label>
+      <div class="memo-input-row">
+        <input type="text" id="memoInput" class="memo-input" placeholder="メモを入力（空欄もOK）">
+        <button type="button" class="clear-btn" onclick="clearMemo()">クリア</button>
+      </div>
+
+      <div class="preset-grid">
+        <div class="preset-wrap"><button type="button" class="preset-btn" onclick="setPresetMemo('17時30分頃戻り予定')">17時30分頃戻り予定</button></div>
+        <div class="preset-wrap"><button type="button" class="preset-btn" onclick="setPresetMemo('現場巡回中')">現場巡回中</button></div>
+        <div class="preset-wrap"><button type="button" class="preset-btn" onclick="setPresetMemo('すぐ戻ります')">すぐ戻ります</button></div>
+        <div class="preset-wrap"><button type="button" class="preset-btn" onclick="setPresetMemo('本日戻りません')">本日戻りません</button></div>
+        <div class="preset-wrap"><button type="button" class="preset-btn" onclick="setPresetMemo('明朝8時出社予定')">明朝8時出社予定</button></div>
+        <div class="preset-wrap"><button type="button" class="preset-btn" onclick="setPresetMemo('御用の方は電話ください')">御用の方は電話ください</button></div>
+      </div>
+
       <button type="button" class="save-memo-btn" onclick="saveMemoOnly()">メモだけ保存する</button>
     </div>
 
@@ -328,6 +377,14 @@
   function saveMemoOnly() {
     var memoText = document.getElementById('memoInput').value;
     saveToFirebase(currentStatus, memoText);
+  }
+
+  function clearMemo() {
+    document.getElementById('memoInput').value = '';
+  }
+
+  function setPresetMemo(text) {
+    document.getElementById('memoInput').value = text;
   }
 
   // 初期化
