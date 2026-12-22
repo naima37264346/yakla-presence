@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>在室プレート｜屋嘉団地建設工事</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; color: #ffffff; background: #1f2937; overflow-x: hidden; }
+
+  /* テーマカラー */
+  body.theme-in      { background: #2e7d32; } /* 在室しています（落ち着いた緑） */
+  body.theme-meeting { background: #c2410c; } /* 打合せ中（オレンジ） */
+  body.theme-site    { background: #a16207; } /* 現場にいます（アンバー） */
+  body.theme-out     { background: #1d4ed8; } /* 外出しています（青） */
+  body.theme-home    { background: #4b5563; } /* 直帰します（グレー） */
+  body.theme-off     { background: #881337; } /* 休み（えんじ・ボルドー） */
+
+  /* 上部バー */
+  .topbar {
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: flex-end; justify-content: flex-end;
+    -webkit-align-items: center; align-items: center;
+    padding: 12px 18px;
+  }
+  .mode-btn {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* 表示モード */
+  #displayView {
+    display: -webkit-flex; display: flex;
+    -webkit-flex-direction: column; flex-direction: column;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    min-height: calc(100% - 56px);
+    padding: 10px 28px 18px 28px;
+    text-align: center;
+  }
+  .header-info { margin-top: 6px; }
+  .project-name { font-size: 26px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.95; }
+  .jv-name { font-size: 38px; font-weight: 700; margin-top: 10px; letter-spacing: 0.03em; }
+  .person-name {
+    font-family: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 46px;
+    font-weight: 400;
+    margin-top: 28px;
+    letter-spacing: 0.14em;
+  }
+
+  .status-area { margin: 26px 0; }
+  .status-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 2px solid rgba(255,255,255,0.45);
+    border-radius: 20px;
+    padding: 20px 38px;
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+  .memo-display {
+    margin-top: 18px;
+    font-size: 26px;
+    font-weight: 600;
+    min-height: 36px;
+    opacity: 0.95;
+  }
+
+  /* 下部フッター（2段時計＋最終更新日時） */
+  .footer-bar {
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-align-items: flex-end; align-items: flex-end;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.25);
+  }
+  .clock-box { text-align: left; }
+  .clock-date { font-size: 16px; opacity: 0.9; }
+  .clock-time { font-size: 34px; font-weight: 700; line-height: 1.1; margin-top: 2px; letter-spacing: 0.03em; }
+  .updated-box { text-align: right; font-size: 14px; opacity: 0.85; }
+
+  /* 操作モード */
+  #controlView {
+    display: none;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 12px 18px 36px 18px;
+  }
+  .ctrl-title { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 16px; }
+  .btn-grid {
+    display: -webkit-flex; display: flex;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    margin: 0 -6px;
+  }
+  .status-btn-wrap { width: 50%; padding: 6px; }
+  .status-btn {
+    width: 100%;
+    padding: 18px 10px;
+    border: 2px solid rgba(255,255,255,0.45);
+    border-radius: 14px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-in      { background: #2e7d32; }
+  .btn-meeting { background: #c2410c; }
+  .btn-site    { background: #a16207; }
+  .btn-out     { background: #1d4ed8; }
+  .btn-home    { background: #4b5563; }
+  .btn-off     { background: #881337; }
+
+  .memo-panel {
+    margin-top: 20px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .memo-panel label { display: block; font-size: 14px; margin-bottom: 8px; opacity: 0.9; }
+  .memo-input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    color: #111827;
+  }
+  .save-memo-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #111827;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sync-msg {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 14px;
+    min-height: 20px;
+    opacity: 0.95;
+  }
+
+  /* スマホ向け調整 */
+  @media (max-width: 600px) {
+    .project-name { font-size: 18px; }
+    .jv-name { font-size: 26px; }
+    .person-name { font-size: 32px; margin-top: 18px; }
+    .status-badge { font-size: 30px; padding: 14px 22px; }
+    .memo-display { font-size: 18px; }
+    .clock-time { font-size: 26px; }
+  }
+</style>
+</head>
+<body class="theme-in">
+
+  <div class="topbar">
+    <button type="button" class="mode-btn" id="modeToggleBtn" onclick="toggleMode()">操作モードへ</button>
+  </div>
+
+  <!-- 表示モード（iPad mini 2 常時表示用） -->
+  <div id="displayView">
+    <div class="header-info">
+      <div class="project-name">金武町営住宅屋嘉団地建設工事（機械設備）</div>
+      <div class="jv-name">（有）大豊建設・丸仲水道工事社　J.V</div>
+      <div class="person-name">仲田 雅哉</div>
+    </div>
+
+    <div class="status-area">
+      <div class="status-badge" id="statusText">在室しています</div>
+      <div class="memo-display" id="memoText"></div>
+    </div>
+
+    <div class="footer-bar">
+      <div class="clock-box">
+        <div class="clock-date" id="clockDate">----年--月--日 (-)</div>
+        <div class="clock-time" id="clockTime">--:--:--</div>
+      </div>
+      <div class="updated-box">
+        最終更新<br><span id="updatedAt">--/-- --:--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作モード（スマホからの切り替え用） -->
+  <div id="controlView">
+    <div class="ctrl-title">ステータス切り替え</div>
+    <div class="btn-grid">
+      <div class="status-btn-wrap"><button type="button" class="status-btn btn-in" onclick="updateStatus('in')">在室しています</button></div>
+      <div class="status-btn-wrap"><button type="button" class="status-btn btn-meeting" onclick="updateStatus('meeting')">打合せ中</button></div>
+      <div class="status-btn-wrap"><button type="button" class="status-btn btn-site" onclick="updateStatus('site')">現場にいます</button></div>
+      <div class="status-btn-wrap"><button type="button" class="status-btn btn-out" onclick="updateStatus('out')">外出しています（戻ります）</button></div>
+      <div class="status-btn-wrap"><button type="button" class="status-btn btn-home" onclick="updateStatus('home')">直帰します</button></div>
+      <div class="status-btn-wrap"><button type="button" class="status-btn btn-off" onclick="updateStatus('off')">休み（終日不在）</button></div>
+    </div>
+
+    <div class="memo-panel">
+      <label for="memoInput">一言メモ（例：16時ごろ戻ります／現場巡回中）</label>
+      <input type="text" id="memoInput" class="memo-input" placeholder="メモを入力（空欄もOK）">
+      <button type="button" class="save-memo-btn" onclick="saveMemoOnly()">メモだけ保存する</button>
+    </div>
+
+    <div class="sync-msg" id="syncMsg"></div>
+  </div>
+
+<script>
+  var FIREBASE_URL = 'https://yaka-presence-plate-default-rtdb.firebaseio.com/status.json';
+
+  var STATUS_MAP = {
+    'in':      { label: '在室しています',           theme: 'theme-in' },
+    'meeting': { label: '打合せ中',                 theme: 'theme-meeting' },
+    'site':    { label: '現場にいます',             theme: 'theme-site' },
+    'out':     { label: '外出しています（戻ります）', theme: 'theme-out' },
+    'home':    { label: '直帰します',               theme: 'theme-home' },
+    'off':     { label: '休み（終日不在）',         theme: 'theme-off' }
+  };
+
+  var currentStatus = 'in';
+  var currentMemo = '';
+  var isControlMode = false;
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function formatNowShort() {
+    var d = new Date();
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function updateClock() {
+    var d = new Date();
+    var w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+    document.getElementById('clockDate').innerHTML = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 (' + w + ')';
+    document.getElementById('clockTime').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function renderDisplay(statusKey, memo, updatedAt) {
+    var info = STATUS_MAP[statusKey] || STATUS_MAP['in'];
+    currentStatus = statusKey in STATUS_MAP ? statusKey : 'in';
+    currentMemo = memo || '';
+
+    document.body.className = info.theme;
+    document.getElementById('statusText').innerHTML = info.label;
+    document.getElementById('memoText').innerHTML = currentMemo;
+    if (updatedAt) {
+      document.getElementById('updatedAt').innerHTML = updatedAt;
+    }
+    var memoInput = document.getElementById('memoInput');
+    if (memoInput && !isControlMode) {
+      memoInput.value = currentMemo;
+    }
+  }
+
+  function toggleMode() {
+    isControlMode = !isControlMode;
+    document.getElementById('displayView').style.display = isControlMode ? 'none' : '-webkit-flex';
+    if (!isControlMode) {
+      document.getElementById('displayView').style.display = 'flex';
+    }
+    document.getElementById('controlView').style.display = isControlMode ? 'block' : 'none';
+    document.getElementById('modeToggleBtn').innerHTML = isControlMode ? '表示モードへ戻る' : '操作モードへ';
+    document.getElementById('syncMsg').innerHTML = '';
+    if (isControlMode) {
+      document.getElementById('memoInput').value = currentMemo;
+    }
+  }
+
+  function fetchFromFirebase() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', FIREBASE_URL + '?t=' + (new Date().getTime()), true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4 && xhr.status === 200) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          if (data && data.status) {
+            renderDisplay(data.status, data.memo || '', data.updatedAt || '');
+          }
+        } catch (e) {}
+      }
+    };
+    xhr.send();
+  }
+
+  function saveToFirebase(statusKey, memoText) {
+    var nowStr = formatNowShort();
+    var payload = JSON.stringify({
+      status: statusKey,
+      memo: memoText,
+      updatedAt: nowStr
+    });
+    renderDisplay(statusKey, memoText, nowStr);
+    document.getElementById('syncMsg').innerHTML = '送信中...';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('PUT', FIREBASE_URL, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          document.getElementById('syncMsg').innerHTML = '✓ 事務所の画面に反映しました（' + nowStr + '）';
+        } else {
+          document.getElementById('syncMsg').innerHTML = '⚠ 通信エラー（コード: ' + xhr.status + '）';
+        }
+      }
+    };
+    xhr.send(payload);
+  }
+
+  function updateStatus(statusKey) {
+    var memoText = document.getElementById('memoInput').value;
+    saveToFirebase(statusKey, memoText);
+  }
+
+  function saveMemoOnly() {
+    var memoText = document.getElementById('memoInput').value;
+    saveToFirebase(currentStatus, memoText);
+  }
+
+  // 初期化
+  updateClock();
+  setInterval(updateClock, 1000);
+  fetchFromFirebase();
+  setInterval(function() {
+    if (!isControlMode) {
+      fetchFromFirebase();
+    }
+  }, 10000); // 10秒ごとに自動同期
+</script>
+</body>
+</html>
